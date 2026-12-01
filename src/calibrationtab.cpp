@@ -37,15 +37,33 @@ void CalibrationTab::updateLineEditDirtyState(QLineEdit *lineEdit, int value)
     }
 }
 
+namespace
+{
+
+bool compareFloats(const QString &fieldText, float value, int prec)
+{
+    const QLocale locale = util::numberLocale();
+
+    if (fieldText.isNull() || fieldText.isEmpty()) {
+        return true;
+    }
+
+    const float fieldValue = locale.toFloat(fieldText);
+
+    if (prec < 0) {
+        return fieldValue == locale.toFloat(locale.toString(value));
+    } else {
+        return locale.toString(fieldValue, 'f', prec) == locale.toString(value, 'f', prec);
+    }
+}
+
+}
+
 void CalibrationTab::updateLineEditDirtyState(QLineEdit *lineEdit, float value, int prec)
 {
     if (!lineEdit) { return; }
 
-    const QLocale locale = util::numberLocale();
-
-    if (lineEdit->text().isNull() || lineEdit->text().isEmpty()
-        || (prec < 0 && locale.toFloat(lineEdit->text()) == locale.toFloat(locale.toString(value)))
-        || (lineEdit->text() == locale.toString(value, 'f', prec))) {
+    if (compareFloats(lineEdit->text(), value, prec)) {
         lineEdit->setStyleSheet(styleSheet());
     } else {
         if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark) {
@@ -60,11 +78,7 @@ void CalibrationTab::updateItemDirtyState(QTableWidgetItem *item, float value, i
 {
     if (!item) { return; }
 
-    const QLocale locale = util::numberLocale();
-
-    if (item->text().isNull() || item->text().isEmpty()
-        || (prec < 0 && locale.toFloat(item->text()) == locale.toFloat(locale.toString(value)))
-        || (item->text() == locale.toString(value, 'f', prec))) {
+    if (compareFloats(item->text(), value, prec)) {
         item->setBackground(QBrush());
     } else {
         if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark) {
