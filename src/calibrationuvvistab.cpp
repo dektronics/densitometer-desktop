@@ -161,14 +161,17 @@ void CalibrationUvVisTab::onConnectionClosed()
 void CalibrationUvVisTab::refreshButtonState()
 {
     const bool connected = densInterface_->connected();
-    if (connected) {
-        ui->calGetAllPushButton->setEnabled(true);
-        ui->gainAutoCalPushButton->setEnabled(editable_);
-        ui->gainGetPushButton->setEnabled(true);
-        ui->tempGetPushButton->setEnabled(true);
-        ui->reflGetPushButton->setEnabled(true);
-        ui->tranGetPushButton->setEnabled(true);
 
+    ui->calGetAllPushButton->setEnabled(connected);
+    ui->gainAutoCalPushButton->setEnabled(connected && editable_);
+    ui->gainFilterCalPushButton->setEnabled(editable_);
+    ui->gainGetPushButton->setEnabled(connected);
+    ui->tempGetPushButton->setEnabled(connected);
+    ui->reflGetPushButton->setEnabled(connected);
+    ui->tranGetPushButton->setEnabled(connected);
+    ui->tranUvGetPushButton->setEnabled(connected);
+
+    if (connected) {
         // Populate read-only edit fields that are only set
         // via the protocol for consistency of the data formats
         const QLocale locale = util::numberLocale();
@@ -178,14 +181,12 @@ void CalibrationUvVisTab::refreshButtonState()
         if (ui->tranUvLoDensityLineEdit->text().isEmpty()) {
             ui->tranUvLoDensityLineEdit->setText(locale.toString(0.0F, 'f', 2));
         }
-
     } else {
-        ui->calGetAllPushButton->setEnabled(false);
-        ui->gainAutoCalPushButton->setEnabled(false);
-        ui->gainGetPushButton->setEnabled(false);
-        ui->tempGetPushButton->setEnabled(false);
-        ui->reflGetPushButton->setEnabled(false);
-        ui->tranGetPushButton->setEnabled(false);
+        ui->reflSetPushButton->setEnabled(false);
+        ui->tranSetPushButton->setEnabled(false);
+        ui->tranUvSetPushButton->setEnabled(false);
+        ui->gainSetPushButton->setEnabled(false);
+        ui->tempSetPushButton->setEnabled(false);
     }
 
     // Make calibration values editable only if connected
@@ -273,6 +274,8 @@ void CalibrationUvVisTab::onCalGainAutoCalClicked()
         GainCalibrationDialog *dialog = new GainCalibrationDialog(densInterface_, this);
         connect(dialog, &QDialog::finished, this, &CalibrationUvVisTab::onGainAutoCalibrationFinished);
         dialog->show();
+    } else {
+        refreshButtonState();
     }
 }
 
@@ -285,8 +288,7 @@ void CalibrationUvVisTab::onGainAutoCalibrationFinished(int result)
         densInterface_->sendGetCalGain();
     }
 
-    ui->gainAutoCalPushButton->setEnabled(true);
-    ui->gainFilterCalPushButton->setEnabled(true);
+    refreshButtonState();
 }
 
 void CalibrationUvVisTab::onCalGainFilterCalClicked()
@@ -323,8 +325,7 @@ void CalibrationUvVisTab::onGainFilterCalibrationFinished(int result)
         connect(ui->gainTableWidget, &QTableWidget::itemChanged, this, &CalibrationUvVisTab::onCalGainItemChanged);
     }
 
-    ui->gainAutoCalPushButton->setEnabled(true);
-    ui->gainFilterCalPushButton->setEnabled(true);
+    refreshButtonState();
 }
 
 void CalibrationUvVisTab::onCalGainSetClicked()

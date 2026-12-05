@@ -103,6 +103,8 @@ void CalibrationStickTab::refreshButtonState()
     } else {
         ui->calGetAllPushButton->setEnabled(false);
         ui->gainCalPushButton->setEnabled(false);
+        ui->gainSetPushButton->setEnabled(false);
+        ui->reflSetPushButton->setEnabled(false);
     }
 
     // Make calibration values editable only if connected

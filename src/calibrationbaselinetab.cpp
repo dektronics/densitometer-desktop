@@ -197,11 +197,16 @@ void CalibrationBaselineTab::refreshButtonState()
     } else {
         ui->calGetAllPushButton->setEnabled(false);
         ui->lightGetPushButton->setEnabled(false);
+        ui->lightSetPushButton->setEnabled(false);
         ui->gainCalPushButton->setEnabled(false);
         ui->gainGetPushButton->setEnabled(false);
+        ui->gainSetPushButton->setEnabled(false);
         ui->slopeGetPushButton->setEnabled(false);
+        ui->slopeSetPushButton->setEnabled(false);
         ui->reflGetPushButton->setEnabled(false);
+        ui->reflSetPushButton->setEnabled(false);
         ui->tranGetPushButton->setEnabled(false);
+        ui->tranSetPushButton->setEnabled(false);
     }
 
     // Make calibration values editable only if connected
